@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- The game runs on .NET 8, so the mod has to as well. -->
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Where STUNTBOOST is installed. If yours is somewhere else, change this or build with -p:GameDir="...". -->
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\STUNTBOOST</GameDir>
+    <!-- Copies 0Harmony.dll into the output folder next to the mod, where StartupHook looks for it. -->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <!-- Builds to bin\Release rather than bin\Release\net8.0, which is the path run.bat uses. -->
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Harmony patches game methods while the game runs. -->
+    <PackageReference Include="Lib.Harmony" Version="2.3.6" />
+    <!-- Lets the mod use the game's private and internal code, which is most of it. Build time only. -->
+    <PackageReference Include="Krafs.Publicizer" Version="2.3.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The game's own DLLs, so the mod can use its classes. Private="false" stops them being copied:
+         the game already has them, and shipping copies would be shipping the game's code. -->
+    <Reference Include="STUNTBOOST" HintPath="$(GameDir)\STUNTBOOST.dll" Private="false" />
+    <Reference Include="BytingLib" HintPath="$(GameDir)\libraries\BytingLib.dll" Private="false" />
+    <Reference Include="MonoGame.Framework" HintPath="$(GameDir)\libraries\MonoGame.Framework.dll" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Publicize Include="STUNTBOOST" />
+    <Publicize Include="BytingLib" />
+    <!-- These two events clash with their hidden backing fields once everything is made public, and the
+         build fails. Leaving them alone fixes it. -->
+    <DoNotPublicize Include="BytingLib:BytingLib.UI.Button.OnBeforeClick" />
+    <DoNotPublicize Include="BytingLib:BytingLib.UI.Element.OnHoverEnter" />
+  </ItemGroup>
+
+</Project>

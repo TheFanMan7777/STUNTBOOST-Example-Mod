@@ -1,0 +1,4 @@
+# Build output. run.bat rebuilds it every time.
+bin/
+obj/
+*.log
